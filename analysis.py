@@ -507,7 +507,7 @@ def plot_top_quartile(result, fig_dir):
     fig, ax = plt.subplots(figsize=(5, 4))
     ax.bar(labels, means, yerr=errors, capsize=6, color=["C3", "C0"])
     ax.axhline(0, color="black", linewidth=0.8)
-    ax.set(title="Change in win percentage by portal gains, 2021-2025",
+    ax.set(title="Change in win percentage by portal gains\n2021-2025",
            ylabel="Mean delta_win (95% CI)")
     eda.save_figure(fig, fig_dir, "final_top_quartile")
 
