@@ -137,6 +137,29 @@ def test_top_quartile_test_groups_and_means():
     assert 0 <= out["welch_p"] <= 1 and 0 <= out["mannwhitney_p"] <= 1
 
 
+def test_top_quartile_adjusted_removes_regression_to_the_mean():
+    rng = np.random.default_rng(5)
+    rows = []
+    for season in range(2021, 2026):
+        for team in range(80):
+            prior = rng.uniform(0.1, 0.9)
+            # weaker teams gain more portal talent; delta depends only on
+            # prior record, so the adjusted top-group effect should be ~0
+            rows.append({"team_key": "t{}".format(team), "season": season,
+                         "post_portal": True, "prior_win_pct": prior,
+                         "ret_ppa": rng.uniform(0.2, 0.9),
+                         "talent_4yr": rng.normal(170, 50),
+                         "net_portal_talent": -8 * prior
+                         + rng.normal(0, 1.5),
+                         "delta_win": 0.5 - prior + rng.normal(0, 0.05)})
+    out = analysis.top_quartile_adjusted(pd.DataFrame(rows))
+    assert out["n"] == 400
+    assert out["unadjusted"]["coef"] > 0.05  # weak priors bounce back
+    assert abs(out["prior record"]["coef"]) < 0.03
+    assert abs(out["all controls"]["coef"]) < 0.03
+    assert out["prior record"]["ci"][0] < 0 < out["prior record"]["ci"][1]
+
+
 def test_program_residuals_order_and_min_seasons():
     rows = []
     for team, offset in (("a", 0.1), ("b", -0.1)):

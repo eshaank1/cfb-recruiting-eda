@@ -312,6 +312,42 @@ def top_quartile_test(merged, quantile=0.75):
             "prior_rest": rest["prior_win_pct"].mean()}
 
 
+def top_quartile_adjusted(merged, quantile=0.75):
+    """
+    Re-tests the top-quartile gap while controlling for prior record.
+
+    Teams that gain the most portal talent tend to have had weaker prior
+    seasons, so part of their bounce-back is regression to the mean. This
+    regresses delta_win on a top-quartile indicator (cutoff within each
+    season) with and without controls, using team-clustered errors.
+
+    Args:
+        merged: merged team-season table.
+        quantile: cutoff within each season.
+
+    Returns:
+        Dictionary with n, n_top, and for each of "unadjusted",
+        "prior record", and "all controls" the top-group coefficient, its
+        p-value, and its 95% interval.
+    """
+    controls = ["prior_win_pct", "ret_ppa", "talent_4yr"]
+    cols = ["net_portal_talent", "delta_win"] + controls + ["team_key"]
+    data = merged[merged["post_portal"]].dropna(subset=cols).copy()
+    cutoff = data.groupby("season")["net_portal_talent"].transform(
+        lambda s: s.quantile(quantile))
+    data["top"] = (data["net_portal_talent"] >= cutoff).astype(int)
+    out = {"n": len(data), "n_top": int(data["top"].sum())}
+    formulas = {"unadjusted": "delta_win ~ top",
+                "prior record": "delta_win ~ top + prior_win_pct",
+                "all controls": "delta_win ~ top + " + " + ".join(controls)}
+    for name, formula in formulas.items():
+        res = clustered_fit(data, formula)
+        low, high = res.conf_int().loc["top"]
+        out[name] = {"coef": res.params["top"], "p": res.pvalues["top"],
+                     "ci": (low, high)}
+    return out
+
+
 def program_residuals(merged, min_seasons=6):
     """
     Ranks programs by how far they beat or miss their recruiting rating.
@@ -540,7 +576,8 @@ def fmt_row(name, row):
             "({sd_x:.3f}) = {std_effect:+.4f}").format(name, **row)
 
 
-def write_results(path, main_rows, var, oos, era, topq, robust, programs):
+def write_results(path, main_rows, var, oos, era, topq, adj, robust,
+                  programs):
     """
     Writes every number used in the report to a text file.
 
@@ -551,6 +588,7 @@ def write_results(path, main_rows, var, oos, era, topq, robust, programs):
         oos: output of out_of_sample.
         era: output of era_interaction.
         topq: output of top_quartile_test.
+        adj: output of top_quartile_adjusted.
         robust: output of robustness_table.
         programs: output of program_residuals.
     """
@@ -582,6 +620,13 @@ def write_results(path, main_rows, var, oos, era, topq, robust, programs):
                   topq["mannwhitney_p"]),
               "mean prior_win_pct: top={prior_top:.3f}, "
               "others={prior_rest:.3f}".format(**topq)]
+    lines += ["", "RQ3: TOP-QUARTILE GAP AFTER CONTROLS (n={n}, top "
+              "n={n_top})".format(**adj)]
+    for name in ("unadjusted", "prior record", "all controls"):
+        lines.append("{}: top-group coef={coef:.4f}, 95% CI [{lo:.4f}, "
+                     "{hi:.4f}], p={p:.4g}".format(
+                         name, lo=adj[name]["ci"][0], hi=adj[name]["ci"][1],
+                         **adj[name]))
     lines += ["", "ROBUSTNESS", robust.round(5).to_string(index=False)]
     lines += ["", "PROGRAMS ABOVE RECRUITING PREDICTION (top 10)",
               programs.tail(10)[::-1].round(3).to_string(),
@@ -618,6 +663,7 @@ def main():
     oos = out_of_sample(main_table)
     era = era_interaction(main_table)
     topq = top_quartile_test(main_table)
+    adj = top_quartile_adjusted(main_table)
     robust = robustness_table(tables)
     programs = program_residuals(main_table)
 
@@ -625,7 +671,7 @@ def main():
                   index=False)
     programs.to_csv(os.path.join(res_dir, "program_residuals.csv"))
     write_results(os.path.join(res_dir, "analysis_results.txt"), main_rows,
-                  var, oos, era, topq, robust, programs)
+                  var, oos, era, topq, adj, robust, programs)
 
     plot_std_effects(main_rows, fig_dir)
     plot_robustness(robust, fig_dir)

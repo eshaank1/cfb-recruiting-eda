@@ -21,6 +21,11 @@ top n=154, mean delta_win=0.0459; others n=454, mean=-0.0088
 difference=0.0547, 95% CI [0.0130, 0.0964], Welch p=0.01036, Mann-Whitney p=0.0225
 mean prior_win_pct: top=0.470, others=0.550
 
+RQ3: TOP-QUARTILE GAP AFTER CONTROLS (n=603, top n=152)
+unadjusted: top-group coef=0.0510, 95% CI [0.0131, 0.0889], p=0.008338
+prior record: top-group coef=0.0095, 95% CI [-0.0252, 0.0441], p=0.592
+all controls: top-group coef=0.0136, 95% CI [-0.0196, 0.0468], p=0.4217
+
 ROBUSTNESS
       model              variant    coef      se       z       p    n  teams
         RQ1             baseline 0.00077 0.00012 6.51916 0.00000 1449    134
