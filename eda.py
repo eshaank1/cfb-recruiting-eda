@@ -60,16 +60,19 @@ def load_data(data_dir):
         Dictionary mapping dataset name to DataFrame.
     """
     names = ["games", "recruiting", "returning", "portal", "fbs_teams"]
-    return {n: pd.read_csv(os.path.join(data_dir, n + ".csv"))
+    return {n: pd.read_csv(os.path.join(data_dir, n + ".csv"),
+                           low_memory=False)
             for n in names}
 
 
-def build_table(raw):
+def build_table(raw, window=4):
     """
     Runs the full cleaning pipeline on the raw datasets.
 
     Args:
         raw: output of load_data.
+        window: number of recruiting classes averaged into the
+            `talent_4yr` column (4 in the main analysis).
 
     Returns:
         Tuple (merged table, FBS table, talent table, portal table,
@@ -78,7 +81,8 @@ def build_table(raw):
     fbs = prep.make_fbs_table(raw["fbs_teams"])
     results = prep.team_game_results(raw["games"])
     win = prep.add_prior_win_pct(prep.compute_win_pct(results, fbs))
-    talent = prep.compute_talent(raw["recruiting"])
+    talent = prep.compute_talent(raw["recruiting"], window=window,
+                                 min_classes=window)
     returning = prep.prepare_returning(raw["returning"])
     portal = prep.compute_portal_net(raw["portal"])
     merged = prep.build_team_season_table(win, talent, returning, portal)
