@@ -1,0 +1,76 @@
+MAIN MODELS (team-clustered standard errors)
+RQ1: coef=0.00077 (SE 0.00012), 95% CI [0.00054, 0.00100], p=7.07e-11, n=1449 (134 teams), R2=0.292, effect per 1 SD of predictor (54.723) = +0.0419
+RQ2: coef=0.17061 (SE 0.02076), 95% CI [0.12993, 0.21129], p=2.037e-16, n=1449 (134 teams), R2=0.315, effect per 1 SD of predictor (0.231) = +0.0394
+RQ3: coef=0.00157 (SE 0.00155), 95% CI [-0.00147, 0.00461], p=0.3102, n=603 (132 teams), R2=0.316, effect per 1 SD of predictor (5.064) = +0.0080
+
+RQ1: VARIANCE EXPLAINED (n=1449)
+R2 talent_4yr alone: 0.126
+R2 prior_win_pct alone: 0.261
+R2 both: 0.292
+R2 added by talent_4yr: 0.031
+
+RQ1: OUT-OF-SAMPLE (train n=1055, test n=394)
+prior only: MAE=0.1581, RMSE=0.1933, out-of-sample R2=0.216
+prior + talent: MAE=0.1532, RMSE=0.1898, out-of-sample R2=0.244
+MAE improvement from talent_4yr: 0.0048, team-bootstrap 95% CI [0.0003, 0.0093]
+
+ERA: talent slope before portal = 0.00079, change after = -0.00006 (95% CI [-0.00041, 0.00028], p=0.719, n=1449)
+
+RQ3: TOP QUARTILE BY NET PORTAL TALENT (within season)
+top n=154, mean delta_win=0.0459; others n=454, mean=-0.0088
+difference=0.0547, 95% CI [0.0130, 0.0964], Welch p=0.01036, Mann-Whitney p=0.0225
+mean prior_win_pct: top=0.470, others=0.550
+
+ROBUSTNESS
+      model              variant    coef      se       z       p    n  teams
+        RQ1             baseline 0.00077 0.00012 6.51916 0.00000 1449    134
+        RQ1      exclude 2020-21 0.00083 0.00012 6.80361 0.00000 1289    134
+        RQ1        3-year window 0.00078 0.00012 6.50483 0.00000 1452    135
+        RQ1           rank-based 0.13969 0.02261 6.17920 0.00000 1449    134
+        RQ1 season fixed effects 0.00077 0.00012 6.48689 0.00000 1449    134
+        RQ2             baseline 0.17061 0.02076 8.21986 0.00000 1449    134
+        RQ2      exclude 2020-21 0.17219 0.02163 7.96096 0.00000 1289    134
+        RQ2        3-year window 0.16934 0.02078 8.15015 0.00000 1452    135
+        RQ2           rank-based 0.14280 0.01677 8.51308 0.00000 1449    134
+        RQ2    ret_ppa in [0, 1] 0.17033 0.02195 7.76141 0.00000 1426    134
+        RQ2 season fixed effects 0.19118 0.02209 8.65322 0.00000 1449    134
+        RQ3             baseline 0.00157 0.00155 1.01480 0.31020  603    132
+        RQ3      exclude 2020-21 0.00128 0.00159 0.80701 0.41966  523    132
+        RQ3        3-year window 0.00154 0.00155 0.99204 0.32118  605    134
+        RQ3           rank-based 0.01567 0.02552 0.61416 0.53911  603    132
+        RQ3    ret_ppa in [0, 1] 0.00154 0.00156 0.98597 0.32415  597    132
+        RQ3 season fixed effects 0.00126 0.00163 0.77105 0.44068  603    132
+RQ3 (count)             baseline 0.00181 0.00124 1.46388 0.14323  603    132
+RQ3 (count)      exclude 2020-21 0.00148 0.00134 1.10647 0.26852  523    132
+RQ3 (count)        3-year window 0.00189 0.00124 1.52698 0.12677  605    134
+RQ3 (count)           rank-based 0.02871 0.02845 1.00893 0.31301  603    132
+RQ3 (count)    ret_ppa in [0, 1] 0.00173 0.00124 1.39930 0.16172  597    132
+RQ3 (count) season fixed effects 0.00174 0.00127 1.36868 0.17110  603    132
+
+PROGRAMS ABOVE RECRUITING PREDICTION (top 10)
+                    team  seasons   talent  win_pct  resid
+team_key                                                  
+boise state  Boise State       11  171.813    0.756  0.228
+liberty          Liberty        8  106.268    0.662  0.227
+app state      App State       12  124.588    0.673  0.212
+ohio state    Ohio State       11  294.569    0.904  0.202
+memphis          Memphis       12  161.947    0.707  0.193
+toledo            Toledo       11  146.437    0.678  0.186
+clemson          Clemson       12  268.606    0.843  0.178
+alabama          Alabama       12  314.295    0.900  0.169
+air force      Air Force       11  111.636    0.609  0.166
+ohio                Ohio       11  114.600    0.613  0.166
+
+PROGRAMS BELOW RECRUITING PREDICTION (bottom 10)
+                        team  seasons   talent  win_pct  resid
+team_key                                                      
+kansas                Kansas       12  164.989    0.264 -0.255
+massachusetts  Massachusetts       11  106.880    0.182 -0.254
+rutgers              Rutgers       12  186.094    0.354 -0.194
+arkansas            Arkansas       12  217.247    0.400 -0.193
+vanderbilt        Vanderbilt       12  188.072    0.361 -0.190
+purdue                Purdue       11  176.690    0.351 -0.184
+kent state        Kent State       11  112.114    0.270 -0.173
+colorado            Colorado       11  179.378    0.386 -0.153
+oregon state    Oregon State       11  173.365    0.379 -0.152
+maryland            Maryland       11  204.553    0.424 -0.150
